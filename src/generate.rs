@@ -189,7 +189,7 @@ pub fn get_iosignals(circuit: u32, dat_bytes: &[u8]) -> Vec<InputOutputList> {
         + (ffi::get_size_of_witness(circuit) as usize) * 8
         + (ffi::get_size_of_constants(circuit) as usize * 40)..];
     let io_size = ffi::get_size_of_io_map(circuit) as usize;
-    let hashmap_size = ffi::get_size_of_input_hashmap(circuit) as usize;
+    let _hashmap_size = ffi::get_size_of_input_hashmap(circuit) as usize;
     let mut indices = vec![0usize; io_size];
 
     (0..io_size).for_each(|i| {
