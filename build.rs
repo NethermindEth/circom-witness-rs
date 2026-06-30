@@ -30,7 +30,21 @@ fn main() {
         let mut cc_files: Vec<PathBuf> = Vec::new();
 
         for circuit in &circuits {
-            let circuit_file = Path::new(circuit);
+            // A WITNESS_CPP entry may be a path to a `.circom` file or a circuit
+            // name resolved against CIRCOM_LIBRARY_PATH.
+            let direct = Path::new(circuit);
+            let circuit_file = if direct.exists() {
+                direct.to_path_buf()
+            } else if let Some(ref lp) = library_path {
+                let joined = Path::new(lp).join(circuit);
+                if joined.exists() {
+                    joined
+                } else {
+                    Path::new(lp).join(format!("{circuit}.circom"))
+                }
+            } else {
+                direct.to_path_buf()
+            };
             let circuit_name = circuit_file
                 .file_stem()
                 .unwrap()
@@ -43,7 +57,7 @@ fn main() {
             );
 
             let mut cmd = Command::new("circom");
-            cmd.arg(fs::canonicalize(circuit_file).unwrap())
+            cmd.arg(fs::canonicalize(&circuit_file).unwrap())
                 .arg("--c")
                 .arg("--O2");
             if let Some(ref lp) = library_path {
