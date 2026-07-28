@@ -10,7 +10,7 @@ fn main() {
         let mut cmd = Command::new("circom");
         cmd.arg(fs::canonicalize(circuit_file).unwrap())
             .arg("--c")
-            .arg("--O2");
+            .arg("--O1");
         if let Ok(library_path) = library_path {
             cmd.arg("-l").arg(fs::canonicalize(library_path).unwrap());
         }
